@@ -15,14 +15,14 @@ public class Bullet : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        Fire(_direction);
+        transform.Translate(_direction * Speed);
     }
 
 
     public void Fire(Vector3 dir)
     {
         _direction = dir;
-        transform.Translate( _direction * Speed);
+        
     }
     private void OnTriggerEnter(Collider collision)
     {

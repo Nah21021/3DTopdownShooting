@@ -1,3 +1,5 @@
+using NUnit.Framework;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerController : MonoBehaviour
@@ -8,25 +10,53 @@ public class PlayerController : MonoBehaviour
     private Camera _camera;
     public Bullet BulletPrefab;
     public Transform ShootingPoint;
-    private Vector3 _lookRotation;
 
+    public List<WeaponBase> Weapons = new();
+    private WeaponBase _currentWeapon;
+    private Vector3 _lookRotation;
+    private int _weaponIndex;
     private void Awake()
     {
         _rb = GetComponent<Rigidbody>();
         _camera = Camera.main;
+
+
     }
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        _currentWeapon = Weapons[0];
+        _weaponIndex = 0;
+
+
+        for (int i = 1; i < Weapons.Count; i++) 
+        {
+            Weapons[i].gameObject.SetActive(_weaponIndex == i);
+        }
     }
 
     // Update is called once per frame
     void Update()
     {
-        GetShooting();
+        if(Input.GetMouseButton(0)) 
+        {
+            InvokeRepeating(nameof(GetShooting), 0f, _currentWeapon.WeaponSO.FireRate);
+        }
+        if(Input.GetMouseButtonUp(0)) 
+        {
+            CancelInvoke(nameof(GetShooting));
+        }
+        if (Input.GetKeyDown(KeyCode.Alpha1))
+        {
+            SwitchWeapon(1 - 1);
+        }
+        if (Input.GetKeyDown(KeyCode.Alpha2))
+        {
+            SwitchWeapon(2 - 1);
+        }
+
     }
 
     private void FixedUpdate()
@@ -54,18 +84,28 @@ public class PlayerController : MonoBehaviour
             transform.rotation = Quaternion.LookRotation(_lookRotation);
         }
     }
-    private void Shooting()
+    public void SwitchWeapon(int index)
     {
-        var bullet = Instantiate(BulletPrefab, ShootingPoint.position, Quaternion.identity);
-        bullet.GetComponent<Bullet>();
-        bullet.Fire(_lookRotation);
+        if(_weaponIndex == index) return;
+
+        _currentWeapon.gameObject.SetActive(false);
+        _currentWeapon = Weapons[index];
+        _currentWeapon.gameObject.SetActive(true);
+        _weaponIndex = index;
+
     }
+    //private void Shooting()
+    //{
+    //    var bullet = Instantiate(BulletPrefab, ShootingPoint.position, Quaternion.identity);
+    //    bullet.GetComponent<Bullet>();
+    //    bullet.Fire(_lookRotation);
+    //}
     private void GetShooting()
     {
-        if(Input.GetMouseButtonDown(0)) 
-        {
-            Shooting();
-        }
+        
+        
+            _currentWeapon.Fire();
+        
     }
 
 }
